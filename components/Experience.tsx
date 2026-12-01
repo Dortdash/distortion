@@ -187,24 +187,32 @@ function Main({ leaving, onEject }: { leaving: boolean; onEject: () => void }) {
       <section aria-labelledby="lineup-h" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
         <div className="chapters-head">
           <h2 id="lineup-h">
-            <GlitchText text="CHAPTER SELECT" />
+            <GlitchText text="NOW SHOWING" />
           </h2>
           <span className="label osd-green" style={{ letterSpacing: ".4em" }}>
-            Lineup · CH 01 – {p(EVENT.lineup.length)}
+            Lineup · {p(EVENT.lineup.length)} discs
           </span>
         </div>
-        <ol className="chapters">
+        <ol className="stack">
           {EVENT.lineup.map((act, i) => (
-            <li className="chapter" key={i}>
-              <span className="num">CH {p(i + 1)}</span>
-              <span className="names">
-                <GlitchText className="name" text={act.name} scramble delay={1100 + i * 120} random={false} />
+            <li
+              className={`spine spine-${i % 6}`}
+              key={i}
+              style={{ ["--nudge" as string]: `${[0, 14, -8, 6, -14, 9][i % 6]}px` }}
+              tabIndex={0}
+            >
+              <span className="spine-tag" aria-hidden="true">VCD</span>
+              <span className="spine-names">
+                <GlitchText className="spine-name" text={act.name} scramble delay={1100 + i * 120} random={false} />
                 {act.b2b && (
                   <>
-                    <span className="b2b">B2B</span>
-                    <GlitchText className="name" text={act.b2b} scramble delay={1160 + i * 120} random={false} />
+                    <span className="spine-b2b">b2b</span>
+                    <GlitchText className="spine-name" text={act.b2b} scramble delay={1160 + i * 120} random={false} />
                   </>
                 )}
+              </span>
+              <span className="spine-ch">
+                <span className="spine-play" aria-hidden="true">▶ </span>CH {p(i + 1)}
               </span>
             </li>
           ))}
