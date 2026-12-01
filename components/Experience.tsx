@@ -5,6 +5,7 @@ import StaticNoise from "./StaticNoise";
 import GlitchImage, { ChannelFilters } from "./GlitchImage";
 import GlitchText from "./GlitchText";
 import { beep, staticBurst, useRandomGlitch, useTimecode } from "./hooks";
+import { initSpotify, onMusicChange, pauseMusic, playMusic, toggleMusic } from "./spotify";
 
 type Stage = "intro" | "loading" | "switch" | "main" | "eject";
 
@@ -13,6 +14,15 @@ export default function Experience() {
   const [progress, setProgress] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const screenBurst = useRandomGlitch(4000, 11000, 120, 260);
+  const musicHost = useRef<HTMLDivElement>(null);
+  const [musicOn, setMusicOn] = useState(false);
+  const [musicStarted, setMusicStarted] = useState(false);
+
+  // Load the hidden Spotify player early so it is ready when PLAY is pressed
+  useEffect(() => {
+    if (musicHost.current && EVENT.spotifyTrack) initSpotify(EVENT.spotifyTrack, musicHost.current);
+    return onMusicChange(setMusicOn);
+  }, []);
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(setTimeout(fn, ms));
@@ -45,6 +55,8 @@ export default function Experience() {
   }, [stage]);
 
   const play = useCallback(() => {
+    playMusic();
+    setMusicStarted(true);
     beep(880, 80);
     later(() => beep(660, 60), 110);
     setStage("loading");
@@ -52,6 +64,7 @@ export default function Experience() {
 
   const eject = useCallback(() => {
     beep(440, 120, "sawtooth");
+    pauseMusic();
     setStage("eject");
     later(() => {
       setStage("intro");
@@ -65,6 +78,22 @@ export default function Experience() {
   return (
     <>
       <ChannelFilters />
+      {/* hidden Spotify player (audio only) */}
+      <div ref={musicHost} className="music-host" aria-hidden="true" />
+      {musicStarted && (
+        <button
+          type="button"
+          className={`sound-toggle${musicOn ? " is-on" : ""}`}
+          onClick={toggleMusic}
+          aria-label={musicOn ? "Pause music" : "Play music"}
+          aria-pressed={musicOn}
+        >
+          <span className="eq" aria-hidden="true">
+            <i /><i /><i /><i />
+          </span>
+          {musicOn ? "SOUND ON" : "SOUND OFF"}
+        </button>
+      )}
       <StaticNoise intensity={noise} />
       <div className="crt-band" aria-hidden="true" />
       <div className="crt-scanlines" aria-hidden="true" />

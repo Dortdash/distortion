@@ -28,6 +28,9 @@ export const EVENT = {
     { name: "[ARTIST / DJ]" },
   ] as { name: string; b2b?: string }[],
 
+  // Background music, starts when PLAY is pressed. Paste any Spotify track link's ID.
+  spotifyTrack: "spotify:track:3O7oE6cHpZM6fUc4PbJ76q",
+
   mapUrl: "#", // e.g. Google Maps link
   ticketUrl: "#", // ticket link
   ticketsBy: "AFTRHRS",
