@@ -31,4 +31,5 @@ export const EVENT = {
   mapUrl: "#", // e.g. Google Maps link
   ticketUrl: "#", // ticket link
   ticketsBy: "AFTRHRS",
+  poweredBy: "AFTRHRS",
 };

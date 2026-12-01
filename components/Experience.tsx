@@ -240,6 +240,9 @@ function Main({ leaving, onEject }: { leaving: boolean; onEject: () => void }) {
 
       <footer className="foot">
         <GlitchText text={`${EVENT.name} · ${EVENT.city}`} style={{ fontSize: 16, fontWeight: 600, letterSpacing: ".5em", color: "#bdbdbd" }} />
+        <span className="label">
+          Powered by <span style={{ color: "#ededed", fontWeight: 600 }}>{EVENT.poweredBy}</span>
+        </span>
       </footer>
     </main>
   );
