@@ -1,0 +1,242 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { EVENT } from "@/lib/event";
+import StaticNoise from "./StaticNoise";
+import GlitchImage, { ChannelFilters } from "./GlitchImage";
+import GlitchText from "./GlitchText";
+import { beep, staticBurst, useRandomGlitch, useTimecode } from "./hooks";
+
+type Stage = "intro" | "loading" | "switch" | "main" | "eject";
+
+export default function Experience() {
+  const [stage, setStage] = useState<Stage>("intro");
+  const [progress, setProgress] = useState(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const screenBurst = useRandomGlitch(4000, 11000, 120, 260);
+
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(setTimeout(fn, ms));
+  };
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Loading bar: fills in uneven steps, like a disc being read
+  useEffect(() => {
+    if (stage !== "loading") return;
+    setProgress(0);
+    const id = setInterval(() => {
+      setProgress((p) => {
+        const next = Math.min(100, p + 3 + Math.random() * 9);
+        if (next >= 100) {
+          clearInterval(id);
+          later(() => {
+            staticBurst(420, 0.06);
+            setStage("switch");
+            later(() => {
+              beep(1320, 70);
+              setStage("main");
+              window.scrollTo({ top: 0 });
+            }, 450);
+          }, 250);
+        }
+        return next;
+      });
+    }, 110);
+    return () => clearInterval(id);
+  }, [stage]);
+
+  const play = useCallback(() => {
+    beep(880, 80);
+    later(() => beep(660, 60), 110);
+    setStage("loading");
+  }, []);
+
+  const eject = useCallback(() => {
+    beep(440, 120, "sawtooth");
+    setStage("eject");
+    later(() => {
+      setStage("intro");
+      window.scrollTo({ top: 0 });
+    }, 420);
+  }, []);
+
+  const noise =
+    stage === "switch" ? 0.85 : stage === "loading" ? 0.16 : stage === "eject" ? 0.5 : screenBurst ? 0.2 : 0.055;
+
+  return (
+    <>
+      <ChannelFilters />
+      <StaticNoise intensity={noise} />
+      <div className="crt-band" aria-hidden="true" />
+      <div className="crt-scanlines" aria-hidden="true" />
+      <div className="crt-vignette" aria-hidden="true" />
+      <span className="corner tl" aria-hidden="true" />
+      <span className="corner tr" aria-hidden="true" />
+      <span className="corner bl" aria-hidden="true" />
+      <span className="corner br" aria-hidden="true" />
+
+      <div className={`screen${screenBurst || stage === "switch" ? " is-glitching" : ""}`}>
+        {(stage === "intro" || stage === "loading" || stage === "switch") && (
+          <Intro key="intro" loading={stage !== "intro"} progress={progress} onPlay={play} glitch={stage === "switch"} />
+        )}
+        {(stage === "main" || stage === "eject") && <Main key="main" leaving={stage === "eject"} onEject={eject} />}
+      </div>
+    </>
+  );
+}
+
+/* ─────────────────────────── INTRO ─────────────────────────── */
+
+function Intro({
+  loading,
+  progress,
+  onPlay,
+  glitch,
+}: {
+  loading: boolean;
+  progress: number;
+  onPlay: () => void;
+  glitch: boolean;
+}) {
+  const clock = useTimecode();
+  return (
+    <section className="frame crt-on" aria-label="Distortion intro">
+      <div className="bar-row osd">
+        <span>
+          VCD <span style={{ color: "#8a8a8a" }}>·</span>{" "}
+          {loading ? <span className="osd-green">READING</span> : <span className="osd-green">NO DISC</span>}
+        </span>
+        <span style={{ color: "#bdbdbd" }}>CH 03 · {clock}</span>
+      </div>
+
+      <div className="center" style={{ gap: 30 }}>
+        {!loading ? (
+          <>
+            <p className="label" style={{ margin: 0, letterSpacing: ".6em" }}>
+              Welcome to
+            </p>
+            <GlitchImage src="/dlogo.webp" alt={EVENT.name} width="min(540px, 80vw)" />
+            <button className="btn" type="button" onClick={onPlay} autoFocus>
+              ▶ PLAY
+            </button>
+            <p className="osd" style={{ margin: 0, fontSize: 24, color: "#a8a8a8" }}>
+              --:-- <span style={{ margin: "0 18px" }}>VCD</span> PAL
+            </p>
+          </>
+        ) : (
+          <>
+            <GlitchImage src="/dlogo.webp" alt={EVENT.name} width="min(300px, 56vw)" forceGlitch={glitch} />
+            <p className="osd" style={{ margin: 0, fontSize: 40, letterSpacing: ".14em" }} role="status">
+              READING DISC<span className="blink">_</span>
+            </p>
+            <div className="loader-track" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
+              <div className="loader-fill" style={{ width: `${progress}%` }} />
+            </div>
+            <p className="label" style={{ margin: 0 }}>
+              {Math.round(progress)}% · Signal detected · Do not eject
+            </p>
+          </>
+        )}
+      </div>
+
+      <div className="bar-row label" style={{ fontSize: 12 }}>
+        <span>{EVENT.coordinates}</span>
+        <span>
+          {EVENT.dateShort} · {EVENT.city}
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────── MAIN ─────────────────────────── */
+
+function Main({ leaving, onEject }: { leaving: boolean; onEject: () => void }) {
+  const clock = useTimecode();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return (
+    <main className={`main ${leaving ? "crt-off" : "crt-on"}`}>
+      <div className="bar-row osd">
+        <span>
+          <span className="osd-green">▶ PLAY</span> <span style={{ color: "#8a8a8a" }}>·</span> TRACK 01
+        </span>
+        <span style={{ color: "#bdbdbd" }}>{clock}</span>
+      </div>
+
+      <header className="center" style={{ gap: 18 }}>
+        <h1 style={{ margin: 0, width: "100%", display: "flex", justifyContent: "center" }}>
+          <GlitchImage src="/wordmark.webp" alt={EVENT.name} width="min(1000px, 100%)" />
+        </h1>
+        <GlitchText text={EVENT.tagline} className="label" scramble delay={500} />
+      </header>
+
+      <section className="info" aria-label="Event details">
+        <div>
+          <span className="label">Time</span>
+          <GlitchText className="val" text={EVENT.time} scramble delay={700} />
+        </div>
+        <div>
+          <span className="label">Date</span>
+          <GlitchText className="val" text={EVENT.date} scramble delay={850} />
+        </div>
+        <div>
+          <span className="label">Venue</span>
+          <GlitchText className="val" text={EVENT.venue} scramble delay={1000} />
+        </div>
+      </section>
+
+      <section aria-labelledby="lineup-h" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+        <div className="chapters-head">
+          <h2 id="lineup-h">
+            <GlitchText text="CHAPTER SELECT" />
+          </h2>
+          <span className="label osd-green" style={{ letterSpacing: ".4em" }}>
+            Lineup · CH 01 – {p(EVENT.lineup.length)}
+          </span>
+        </div>
+        <ol className="chapters">
+          {EVENT.lineup.map((act, i) => (
+            <li className="chapter" key={i}>
+              <span className="num">CH {p(i + 1)}</span>
+              <span className="names">
+                <GlitchText className="name" text={act.name} scramble delay={1100 + i * 120} random={false} />
+                {act.b2b && (
+                  <>
+                    <span className="b2b">B2B</span>
+                    <GlitchText className="name" text={act.b2b} scramble delay={1160 + i * 120} random={false} />
+                  </>
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="label" style={{ margin: 0, textAlign: "center", letterSpacing: ".4em" }}>
+          {EVENT.genres}
+        </p>
+      </section>
+
+      <section className="center" style={{ gap: 24 }} aria-label="Tickets">
+        <p className="label" style={{ margin: 0 }}>{EVENT.venueFull}</p>
+        <a className="link" href={EVENT.mapUrl} target="_blank" rel="noopener noreferrer">
+          OPEN THE MAP
+        </a>
+        <a className="btn" href={EVENT.ticketUrl} target="_blank" rel="noopener noreferrer">
+          GET TICKETS
+        </a>
+        <p className="label" style={{ margin: 0 }}>
+          Tickets by <span style={{ color: "#ededed", fontWeight: 600 }}>{EVENT.ticketsBy}</span>
+        </p>
+        <button className="btn btn-sm" type="button" onClick={onEject} style={{ marginTop: 12 }}>
+          ⏏ EJECT
+        </button>
+      </section>
+
+      <footer className="foot">
+        <GlitchText text={`${EVENT.name} · ${EVENT.city}`} style={{ fontSize: 16, fontWeight: 600, letterSpacing: ".5em", color: "#bdbdbd" }} />
+        <span className="label">
+          Powered by{" "}
+          <span style={{ color: "#ededed", fontWeight: 600, letterSpacing: ".1em", textTransform: "none" }}>{EVENT.poweredBy}</span>
+        </span>
+      </footer>
+    </main>
+  );
+}
