@@ -29,7 +29,6 @@ export const EVENT = {
   ] as { name: string; b2b?: string }[],
 
   mapUrl: "#", // e.g. Google Maps link
-  ticketUrl: "#", // e.g. tikka.cloud ticket link
+  ticketUrl: "#", // ticket link
   ticketsBy: "AFTRHRS",
-  poweredBy: "tikka",
 };
