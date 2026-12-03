@@ -244,6 +244,60 @@ footer.foot { display: flex; flex-direction: column; align-items: center; gap: 1
 .sound-toggle.is-on .eq i:nth-child(4) { animation-delay: -.15s; }
 @keyframes eq { 0%, 100% { height: 3px } 50% { height: 14px } }
 
+/* ── Ticket pop-up ─────────────────────────────────────────── */
+.tmodal {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(0,0,0,.78);
+  backdrop-filter: blur(3px);
+  visibility: hidden; opacity: 0;
+  transition: opacity .2s, visibility 0s .2s;
+}
+.tmodal::before { /* scanlines over the backdrop */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.05) 0 1px, transparent 1px 3px);
+}
+.tmodal.is-open { visibility: visible; opacity: 1; transition: opacity .15s; }
+.tpanel {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+  display: flex; flex-direction: column;
+  background: #070707;
+  border: 2px solid var(--fg);
+  box-shadow: -6px 0 0 var(--red), 6px 0 0 var(--cyan), 0 30px 80px rgba(0,0,0,.8);
+}
+.tmodal.is-open .tpanel { animation: crt-on .5s cubic-bezier(.2,.8,.2,1) both, panel-jolt 3.5s 0.6s steps(1) infinite; }
+.tpanel.is-glitching { animation: screen-tear .26s steps(2) 1 !important; }
+.tpanel-bar {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px;
+  padding: 8px 8px 8px 18px; font-size: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.tclose {
+  width: 44px; height: 44px;
+  font: 22px/1 var(--mono); color: var(--fg);
+  background: transparent; border: 1px solid var(--line); cursor: pointer;
+}
+.tclose:hover, .tclose:focus-visible { background: var(--fg); color: var(--bg); outline: none; box-shadow: -3px 0 0 var(--red), 3px 0 0 var(--cyan); }
+.tpanel-head { padding: 22px 22px 14px; display: flex; flex-direction: column; gap: 10px; text-align: center; align-items: center; }
+.tpanel-title { margin: 0; font-family: var(--vt); font-weight: 400; font-size: clamp(40px, 7vw, 56px); letter-spacing: .14em; line-height: 1; }
+.tpanel-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 14px; min-height: 200px; }
+.ticket-embed { min-height: 200px; }
+.ticket-embed:empty::before { /* shown until the AFTRHRS iframe appears */
+  content: "LOADING TICKETS_"; display: block; padding: 60px 0; text-align: center;
+  font: 28px/1 var(--vt); letter-spacing: .14em; color: var(--osd);
+  animation: blink 1.1s steps(1) infinite;
+}
+.tpanel-foot { padding: 12px 18px; border-top: 1px solid var(--line); text-align: center; }
+@keyframes panel-jolt { 0%, 92% { transform: none } 93% { transform: translateX(-4px) skewX(-1deg) } 95% { transform: translateX(3px) } 97% { transform: none } }
+@media (max-width: 560px) {
+  .tmodal { padding: 0; align-items: stretch; }
+  .tpanel { width: 100%; max-height: none; height: 100%; border-width: 0; box-shadow: none; }
+  .tpanel-bar { font-size: 18px; }
+}
+
 /* ── Screen transitions (CRT on / off) ────────────────────── */
 .crt-on { animation: crt-on .55s cubic-bezier(.2,.8,.2,1) both; }
 .crt-off { animation: crt-off .4s ease-in both; }

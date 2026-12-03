@@ -32,7 +32,8 @@ export const EVENT = {
   spotifyTrack: "spotify:track:3O7oE6cHpZM6fUc4PbJ76q",
 
   mapUrl: "#", // e.g. Google Maps link
-  ticketUrl: "#", // ticket link
+  // AFTRHRS ticket embed key (from the data-aftr-embed code). Opens in the GET TICKETS pop-up.
+  ticketEmbedKey: "7j5YmJ_tX4zJiIQFUmFLwA",
   ticketsBy: "AFTRHRS",
   poweredBy: "AFTRHRS",
 };

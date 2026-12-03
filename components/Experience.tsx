@@ -5,6 +5,7 @@ import StaticNoise from "./StaticNoise";
 import GlitchImage, { ChannelFilters } from "./GlitchImage";
 import GlitchText from "./GlitchText";
 import { beep, staticBurst, useRandomGlitch, useTimecode } from "./hooks";
+import TicketModal from "./TicketModal";
 import { initSpotify, onMusicChange, pauseMusic, playMusic, toggleMusic } from "./spotify";
 
 type Stage = "intro" | "loading" | "switch" | "main" | "eject";
@@ -17,6 +18,17 @@ export default function Experience() {
   const musicHost = useRef<HTMLDivElement>(null);
   const [musicOn, setMusicOn] = useState(false);
   const [musicStarted, setMusicStarted] = useState(false);
+  const [ticketsOpen, setTicketsOpen] = useState(false);
+
+  const openTickets = useCallback(() => {
+    staticBurst(260, 0.04);
+    beep(1040, 60);
+    setTicketsOpen(true);
+  }, []);
+  const closeTickets = useCallback(() => {
+    beep(520, 60);
+    setTicketsOpen(false);
+  }, []);
 
   // Load the hidden Spotify player early so it is ready when PLAY is pressed
   useEffect(() => {
@@ -107,8 +119,9 @@ export default function Experience() {
         {(stage === "intro" || stage === "loading" || stage === "switch") && (
           <Intro key="intro" loading={stage !== "intro"} progress={progress} onPlay={play} glitch={stage === "switch"} />
         )}
-        {(stage === "main" || stage === "eject") && <Main key="main" leaving={stage === "eject"} onEject={eject} />}
+        {(stage === "main" || stage === "eject") && <Main key="main" leaving={stage === "eject"} onEject={eject} onTickets={openTickets} />}
       </div>
+      <TicketModal open={ticketsOpen} onClose={closeTickets} />
     </>
   );
 }
@@ -179,7 +192,7 @@ function Intro({
 
 /* ─────────────────────────── MAIN ─────────────────────────── */
 
-function Main({ leaving, onEject }: { leaving: boolean; onEject: () => void }) {
+function Main({ leaving, onEject, onTickets }: { leaving: boolean; onEject: () => void; onTickets: () => void }) {
   const clock = useTimecode();
   const p = (n: number) => String(n).padStart(2, "0");
   return (
@@ -256,9 +269,9 @@ function Main({ leaving, onEject }: { leaving: boolean; onEject: () => void }) {
         <a className="link" href={EVENT.mapUrl} target="_blank" rel="noopener noreferrer">
           OPEN THE MAP
         </a>
-        <a className="btn" href={EVENT.ticketUrl} target="_blank" rel="noopener noreferrer">
+        <button className="btn" type="button" onClick={onTickets} aria-haspopup="dialog">
           GET TICKETS
-        </a>
+        </button>
         <p className="label" style={{ margin: 0 }}>
           Tickets by <span style={{ color: "#ededed", fontWeight: 600 }}>{EVENT.ticketsBy}</span>
         </p>
