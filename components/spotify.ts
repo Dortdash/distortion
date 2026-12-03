@@ -28,7 +28,8 @@ declare global {
 }
 
 let controller: Controller | null = null;
-let started = false;
+let started = false; // true once Spotify has actually reported playback
+let playing = false;
 let playWhenReady = false;
 const listeners = new Set<(playing: boolean) => void>();
 
@@ -42,7 +43,8 @@ export function initSpotify(uri: string, host: HTMLElement) {
     api.createController(mount, { uri, width: 300, height: 80 }, (c) => {
       controller = c;
       c.addListener("playback_update", (e) => {
-        const playing = !e.data.isPaused;
+        playing = !e.data.isPaused;
+        if (playing) started = true;
         listeners.forEach((fn) => fn(playing));
       });
       c.addListener("ready", () => {
@@ -65,12 +67,14 @@ export function playMusic() {
     return;
   }
   playWhenReady = false;
-  if (!started) {
-    controller.play();
-    started = true;
-  } else {
-    controller.resume();
-  }
+  if (playing) return;
+  // play() starts the track; resume() continues after a pause.
+  if (!started) controller.play();
+  else controller.resume();
+}
+
+export function isMusicPlaying() {
+  return playing;
 }
 
 export function pauseMusic() {
@@ -79,8 +83,8 @@ export function pauseMusic() {
 }
 
 export function toggleMusic() {
-  if (!started) return playMusic();
-  controller?.togglePlay();
+  if (playing) return pauseMusic();
+  playMusic();
 }
 
 /** Subscribe to play / pause changes. Returns an unsubscribe function. */

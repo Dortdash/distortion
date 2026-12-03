@@ -6,7 +6,7 @@ import GlitchImage, { ChannelFilters } from "./GlitchImage";
 import GlitchText from "./GlitchText";
 import { beep, staticBurst, useRandomGlitch, useTimecode } from "./hooks";
 import TicketModal from "./TicketModal";
-import { initSpotify, onMusicChange, pauseMusic, playMusic, toggleMusic } from "./spotify";
+import { initSpotify, isMusicPlaying, onMusicChange, pauseMusic, playMusic, toggleMusic } from "./spotify";
 
 type Stage = "intro" | "loading" | "switch" | "main" | "eject";
 
@@ -17,7 +17,6 @@ export default function Experience() {
   const screenBurst = useRandomGlitch(4000, 11000, 120, 260);
   const musicHost = useRef<HTMLDivElement>(null);
   const [musicOn, setMusicOn] = useState(false);
-  const [musicStarted, setMusicStarted] = useState(false);
   const [ticketsOpen, setTicketsOpen] = useState(false);
 
   const openTickets = useCallback(() => {
@@ -32,8 +31,28 @@ export default function Experience() {
 
   // Load the hidden Spotify player early so it is ready when PLAY is pressed
   useEffect(() => {
-    if (musicHost.current && EVENT.spotifyTrack) initSpotify(EVENT.spotifyTrack, musicHost.current);
-    return onMusicChange(setMusicOn);
+    if (!musicHost.current || !EVENT.spotifyTrack) return;
+    initSpotify(EVENT.spotifyTrack, musicHost.current);
+    const off = onMusicChange(setMusicOn);
+
+    // 1) Try to start straight away (most browsers block sound until the visitor interacts)
+    playMusic();
+
+    // 2) Otherwise start on the visitor's very first tap / click / key press anywhere
+    const kick = (e: Event) => {
+      // let the SOUND button handle its own click
+      if ((e.target as HTMLElement | null)?.closest?.(".sound-toggle")) return;
+      if (!isMusicPlaying()) playMusic();
+      remove();
+    };
+    const events = ["pointerdown", "touchstart", "keydown"] as const;
+    const remove = () => events.forEach((ev) => window.removeEventListener(ev, kick, true));
+    events.forEach((ev) => window.addEventListener(ev, kick, { capture: true, passive: true }));
+
+    return () => {
+      off();
+      remove();
+    };
   }, []);
 
   const later = (fn: () => void, ms: number) => {
@@ -68,7 +87,6 @@ export default function Experience() {
 
   const play = useCallback(() => {
     playMusic();
-    setMusicStarted(true);
     beep(880, 80);
     later(() => beep(660, 60), 110);
     setStage("loading");
@@ -92,7 +110,7 @@ export default function Experience() {
       <ChannelFilters />
       {/* hidden Spotify player (audio only) */}
       <div ref={musicHost} className="music-host" aria-hidden="true" />
-      {musicStarted && (
+      {EVENT.spotifyTrack && (
         <button
           type="button"
           className={`sound-toggle${musicOn ? " is-on" : ""}`}
