@@ -6,6 +6,7 @@ import GlitchImage, { ChannelFilters } from "./GlitchImage";
 import GlitchText from "./GlitchText";
 import { beep, staticBurst, useRandomGlitch, useTimecode } from "./hooks";
 import TicketModal from "./TicketModal";
+import NoiseName from "./NoiseName";
 import { initSpotify, isMusicPlaying, onMusicChange, pauseMusic, playMusic, toggleMusic } from "./spotify";
 
 type Stage = "intro" | "loading" | "switch" | "main" | "eject";
@@ -250,36 +251,60 @@ function Main({ leaving, onEject, onTickets }: { leaving: boolean; onEject: () =
             <GlitchText text="NOW SHOWING" />
           </h2>
           <span className="label osd-green" style={{ letterSpacing: ".4em" }}>
-            Lineup · {p(EVENT.lineup.length)} discs
+            {EVENT.lineupComingSoon ? "Lineup · coming soon" : `Lineup · ${p(EVENT.lineup.length)} discs`}
           </span>
         </div>
-        <ol className="stack">
-          {EVENT.lineup.map((act, i) => (
-            <li
-              className={`spine spine-${i % 6}`}
-              key={i}
-              style={{ ["--nudge" as string]: `${[0, 14, -8, 6, -14, 9][i % 6]}px` }}
-              tabIndex={0}
-            >
-              <span className="spine-tag" aria-hidden="true">VCD</span>
-              <span className="spine-names">
-                <GlitchText className="spine-name" text={act.name} scramble delay={1100 + i * 120} random={false} />
-                {act.b2b && (
-                  <>
-                    <span className="spine-b2b">b2b</span>
-                    <GlitchText className="spine-name" text={act.b2b} scramble delay={1160 + i * 120} random={false} />
-                  </>
-                )}
-              </span>
-              <span className="spine-ch">
-                <span className="spine-play" aria-hidden="true">▶ </span>CH {p(i + 1)}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p className="label" style={{ margin: 0, textAlign: "center", letterSpacing: ".4em" }}>
-          {EVENT.genres}
-        </p>
+        {EVENT.lineupComingSoon ? (
+          <div className="soon">
+            <ol className="stack soon-stack" aria-hidden="true">
+              {[14, 10, 16, 11, 13].map((len, i) => (
+                <li className={`spine spine-${i % 6}`} key={i} style={{ ["--nudge" as string]: `${[0, 14, -8, 6, -14][i]}px` }}>
+                  <span className="spine-tag">VCD</span>
+                  <span className="spine-names">
+                    <NoiseName className="spine-name" length={len} />
+                  </span>
+                  <span className="spine-ch">CH ??</span>
+                </li>
+              ))}
+            </ol>
+            <div className="soon-overlay">
+              <GlitchText as="p" className="soon-title" text="COMING SOON" />
+              <p className="label" style={{ margin: 0 }}>
+                Lineup loading<span className="blink">_</span> · stay tuned
+              </p>
+            </div>
+          </div>
+        ) : (
+          <ol className="stack">
+            {EVENT.lineup.map((act, i) => (
+              <li
+                className={`spine spine-${i % 6}`}
+                key={i}
+                style={{ ["--nudge" as string]: `${[0, 14, -8, 6, -14, 9][i % 6]}px` }}
+                tabIndex={0}
+              >
+                <span className="spine-tag" aria-hidden="true">VCD</span>
+                <span className="spine-names">
+                  <GlitchText className="spine-name" text={act.name} scramble delay={1100 + i * 120} random={false} />
+                  {act.b2b && (
+                    <>
+                      <span className="spine-b2b">b2b</span>
+                      <GlitchText className="spine-name" text={act.b2b} scramble delay={1160 + i * 120} random={false} />
+                    </>
+                  )}
+                </span>
+                <span className="spine-ch">
+                  <span className="spine-play" aria-hidden="true">▶ </span>CH {p(i + 1)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {!EVENT.lineupComingSoon && (
+          <p className="label" style={{ margin: 0, textAlign: "center", letterSpacing: ".4em" }}>
+            {EVENT.genres}
+          </p>
+        )}
       </section>
 
       <section className="center" style={{ gap: 24 }} aria-label="Tickets">

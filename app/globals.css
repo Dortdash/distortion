@@ -225,6 +225,24 @@ footer.foot { display: flex; flex-direction: column; align-items: center; gap: 1
   .spine-ch { grid-column: 2; font-size: 18px; }
 }
 
+/* lineup: coming soon */
+.soon { position: relative; width: min(860px, 100%); margin: 0 auto; }
+.soon-stack { filter: blur(1.5px) saturate(.6) brightness(.55); }
+.soon-stack .spine { cursor: default; pointer-events: none; }
+.soon-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(5,5,5,.85) 25%, rgba(5,5,5,.2) 75%);
+}
+.soon-title {
+  margin: 0;
+  font-family: var(--vt); font-size: clamp(56px, 11vw, 120px); line-height: .9; letter-spacing: .1em;
+  color: var(--fg);
+  text-shadow: -3px 0 var(--red), 3px 0 var(--cyan);
+  animation: panel-jolt 2.8s steps(1) infinite;
+}
+
 /* ── Background music ─────────────────────────────────────── */
 .music-host { position: fixed; left: 0; bottom: 0; width: 300px; height: 80px; opacity: 0; pointer-events: none; z-index: -1; overflow: hidden; }
 .sound-toggle {

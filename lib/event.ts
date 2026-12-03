@@ -17,6 +17,9 @@ export const EVENT = {
 
   genres: "[GENRE + GENRE + GENRE]",
 
+  // Set to false once the DJs are announced to show the lineup below.
+  lineupComingSoon: true,
+
   // Lineup shows as a VCD "chapter select". Add or remove rows freely.
   // b2b is optional.
   lineup: [
