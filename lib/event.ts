@@ -35,5 +35,5 @@ export const EVENT = {
   // AFTRHRS ticket embed key (from the data-aftr-embed code). Opens in the GET TICKETS pop-up.
   ticketEmbedKey: "7j5YmJ_tX4zJiIQFUmFLwA",
   ticketsBy: "AFTRHRS",
-  poweredBy: "AFTRHRS",
+  poweredBy: "94 And Kinging Events",
 };
