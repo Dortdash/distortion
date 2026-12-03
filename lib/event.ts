@@ -8,12 +8,12 @@ export const EVENT = {
   city: "LAGOS",
   tagline: "SIGNAL LOST · SOUND FOUND",
 
-  time: "[START] TO [END]",
-  date: "[EVENT DATE]",
-  dateShort: "[DATE]", // used on the intro screen footer
-  venue: "[VENUE]",
-  venueFull: "[VENUE] · [AREA], LAGOS",
-  coordinates: "6.42361 · 3.44484",
+  time: "9PM TO 6:30AM",
+  date: "THURSDAY 31 DECEMBER",
+  dateShort: "THU 31 DEC", // used on the intro screen footer
+  venue: "RUMENS PLACE",
+  venueFull: "RUMENS PLACE · IKOYI, LAGOS",
+  coordinates: "RUMENS PLACE · IKOYI",
 
   genres: "[GENRE + GENRE + GENRE]",
 
