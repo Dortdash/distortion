@@ -11,9 +11,9 @@ export const EVENT = {
   time: "9PM TO 6:30AM",
   date: "SATURDAY 26 DECEMBER",
   dateShort: "SAT 26 DEC", // used on the intro screen footer
-  venue: "MANTRA",
-  venueFull: "MANTRA · LAGOS",
-  coordinates: "MANTRA · LAGOS",
+  venue: "MANTRA LAGOS",
+  venueFull: "MANTRA LAGOS",
+  coordinates: "MANTRA LAGOS",
 
   genres: "[GENRE + GENRE + GENRE]",
 
@@ -34,7 +34,7 @@ export const EVENT = {
   // Background music, starts when PLAY is pressed. Paste any Spotify track link's ID.
   spotifyTrack: "spotify:track:3O7oE6cHpZM6fUc4PbJ76q",
 
-  mapUrl: "#", // e.g. Google Maps link
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Mantra+Lagos",
   // AFTRHRS ticket embed key (from the data-aftr-embed code). Opens in the GET TICKETS pop-up.
   ticketEmbedKey: "7j5YmJ_tX4zJiIQFUmFLwA",
   ticketsBy: "AFTRHRS",
