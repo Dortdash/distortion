@@ -9,11 +9,11 @@ export const EVENT = {
   tagline: "SIGNAL LOST · SOUND FOUND",
 
   time: "9PM TO 6:30AM",
-  date: "THURSDAY 31 DECEMBER",
-  dateShort: "THU 31 DEC", // used on the intro screen footer
-  venue: "RUMENS PLACE",
-  venueFull: "RUMENS PLACE · IKOYI, LAGOS",
-  coordinates: "RUMENS PLACE · IKOYI",
+  date: "SATURDAY 26 DECEMBER",
+  dateShort: "SAT 26 DEC", // used on the intro screen footer
+  venue: "MANTRA",
+  venueFull: "MANTRA · LAGOS",
+  coordinates: "MANTRA · LAGOS",
 
   genres: "[GENRE + GENRE + GENRE]",
 
