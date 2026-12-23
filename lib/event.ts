@@ -8,7 +8,7 @@ export const EVENT = {
   city: "LAGOS",
   tagline: "SIGNAL LOST · SOUND FOUND",
 
-  time: "9PM TO 6:30AM",
+  time: "9PM TO 5AM",
   date: "SATURDAY 26 DECEMBER",
   dateShort: "SAT 26 DEC", // used on the intro screen footer
   venue: "MANTRA LAGOS",
