@@ -300,7 +300,7 @@ function Main({ leaving, onEject, onTickets }: { leaving: boolean; onEject: () =
             ))}
           </ol>
         )}
-        {!EVENT.lineupComingSoon && (
+        {!EVENT.lineupComingSoon && !EVENT.genres.startsWith("[") && (
           <p className="label" style={{ margin: 0, textAlign: "center", letterSpacing: ".4em" }}>
             {EVENT.genres}
           </p>

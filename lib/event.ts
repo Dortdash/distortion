@@ -18,17 +18,20 @@ export const EVENT = {
   genres: "[GENRE + GENRE + GENRE]",
 
   // Set to false once the DJs are announced to show the lineup below.
-  lineupComingSoon: true,
+  lineupComingSoon: false,
 
   // Lineup shows as a VCD "chapter select". Add or remove rows freely.
   // b2b is optional.
   lineup: [
-    { name: "[ARTIST / DJ]" },
-    { name: "[ARTIST / DJ]" },
-    { name: "[ARTIST / DJ]" },
-    { name: "[ARTIST / DJ]", b2b: "[ARTIST / DJ]" },
-    { name: "[ARTIST / DJ]" },
-    { name: "[ARTIST / DJ]" },
+    { name: "SHAKAR EL" },
+    { name: "SELEX" },
+    { name: "ULTRA" },
+    { name: "BRAVE" },
+    { name: "DOGHOUSETV" },
+    { name: "SYEFYEE" },
+    { name: "LATITUDE" },
+    { name: "KND" },
+    { name: "NASTY MANE" },
   ] as { name: string; b2b?: string }[],
 
   // Background music, starts when PLAY is pressed. Paste any Spotify track link's ID.
